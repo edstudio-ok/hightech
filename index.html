@@ -153,10 +153,10 @@ $('copiar').onclick = async () => {
   $('copiar').textContent = ok ? 'Alias copiado' : 'Mantené apretado el alias para copiarlo';
   setTimeout(() => { $('copiar').textContent = 'Copiar alias'; }, 3500);
 };
-// Apps para pagar. Mercado Pago usa su enlace oficial de transferencias: si la app está instalada, el celular la abre.
-// Las demás: en Android abren la app o su ficha de Play Store; en iPhone van a su ficha de App Store.
+// Apps para pagar. No usar enlaces https de Mercado Pago: en el celular abren la web y no la app.
+// En Android abren la app o su ficha de Play Store. En iPhone, Mercado Pago abre directo y las demás van a su ficha de App Store.
 const APPS = [
-  { nombre: 'Mercado Pago', enlace: 'https://www.mercadopago.com.ar/money-transfer' },
+  { nombre: 'Mercado Pago', paquete: 'com.mercadopago.wallet', esquema: 'mercadopago', ios: '925436649', directoIos: true },
   { nombre: 'BNA+', paquete: 'ar.com.bna.digital', esquema: 'bna', ios: '6446181557' },
   { nombre: 'Banco Pampa', paquete: 'com.redlink.android_hb3.lapampa', esquema: 'pampa', ios: '6444491205' },
   { nombre: 'Naranja X', paquete: 'com.tarjetanaranja.ncuenta', esquema: 'naranjax', ios: '1452691757' },
@@ -166,9 +166,8 @@ const APPS = [
 const esAndroid = /Android/i.test(navigator.userAgent);
 const esIos = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 function destino(app) {
-  if (app.enlace) return app.enlace;
   if (esAndroid) return 'intent://home#Intent;scheme=' + app.esquema + ';package=' + app.paquete + ';end';
-  if (esIos) return 'https://apps.apple.com/ar/app/id' + app.ios;
+  if (esIos) return app.directoIos ? app.esquema + '://home' : 'https://apps.apple.com/ar/app/id' + app.ios;
   return '';
 }
 APPS.forEach(app => {
